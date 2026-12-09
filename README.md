@@ -10,6 +10,7 @@ A plain HTML website: no build step and nothing to install.
 | `services.html` | Services + investment (with the package finder quiz) |
 | `team.html` | Meet the team |
 | `inquire.html` | Work with us (inquiry form) |
+| `hq.html` | Evermore HQ, the private team hub (sign-in required). Setup steps are in `HQ-SETUP.md` |
 | `assets/` | Photos, client logos and illustrations |
 
 To preview, double-click `index.html` to open it in your browser.
