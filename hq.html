@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evermore HQ</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Serif:ital@1&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, upbeat studio desk for a two-person marketing team
+   IDEA: a shared planner — evergreen cover, periwinkle and pink ink for each person
+   PICTURE: the working week, list, calendar and client cards themselves
+   COLOUR+TYPE: Evermore deep green #234A2F + cream, periwinkle (Shanda), pink (Summer); Bricolage Grotesque + Instrument Serif + DM Sans (the website brand)
+   LAYOUT: green header band with clocks, identity, pet picker and tabs; one working view below; chosen pet docked bottom-right */
+:root{color-scheme:light dark;
+--bg:light-dark(#FAF5EE,#0e1813);--card:light-dark(#ffffff,#15231c);--ink:light-dark(#1C3223,#e7efe9);
+--mute:light-dark(#5b6a61,#9bada2);--line:light-dark(#dfe7e1,#25382e);
+--green:#234A2F;--greenS:light-dark(#e2efe6,#1a3026);--greenT:light-dark(#234A2F,#A9C08B);
+--peri:light-dark(#5a6be6,#a3adff);--periS:light-dark(#e9ebff,#23284a);
+--pink:light-dark(#d4416b,#ff93ad);--pinkS:light-dark(#fde5ec,#3b1f29)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--peri);outline-offset:2px}
+a{color:var(--peri)}
+header{background:var(--green);color:#f1f7f3;padding:clamp(22px,3.5vw,40px) max(5vw,16px) 0;position:relative;overflow:hidden}
+header>svg.deco{position:absolute;right:-60px;top:-80px;width:340px;height:340px;opacity:.9;pointer-events:none}
+.top{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between;position:relative}
+.brand{display:flex;gap:14px;align-items:center}
+.brand svg{flex:none;width:52px;height:52px}
+h1{font:800 clamp(32px,5vw,48px)/1.05 'Bricolage Grotesque',system-ui,sans-serif;margin:0;letter-spacing:-.04em}
+h1 em{font:400 italic 1.02em 'Instrument Serif',Georgia,serif;letter-spacing:0}
+.sub{margin:4px 0 0;color:#c4dccd}
+.right{display:flex;flex-direction:column;gap:10px;align-items:flex-end}
+.clocks,.pets{display:flex;gap:8px;flex-wrap:wrap}
+.clock{background:rgba(255,255,255,.1);border-radius:12px;padding:8px 14px;line-height:1.25}
+.clock b{display:block;font-size:20px;white-space:nowrap}.clock span{font-size:13px;color:#c4dccd}
+.pets{font-size:13px;color:#c4dccd;align-items:center}
+.pet{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border:2px solid transparent;border-radius:99px;padding:2px 12px 2px 4px;color:#f1f7f3;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}
+.pet img{height:38px;width:auto;display:block}
+.pet[aria-pressed=true]{background:#f1f7f3;color:#1d553c;border-color:#f1f7f3}
+#buddy{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none}
+#buddy button{pointer-events:auto;background:none;border:0;padding:0;cursor:pointer;width:88px;height:96px;display:grid;place-items:end center;filter:drop-shadow(0 5px 4px rgba(0,0,0,.18))}
+#buddy img{max-width:100%;max-height:100%;display:block;transform-origin:50% 100%}
+#bub{pointer-events:auto;max-width:min(260px,70vw);background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:18px 18px 4px 18px;padding:10px 14px;font-weight:500;font-size:15px;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.12);opacity:0;transform:translateY(6px) scale(.96);transform-origin:100% 100%;transition:opacity .25s,transform .25s;visibility:hidden}
+#bub.show{opacity:1;transform:none;visibility:visible}
+#bub b{display:block;font-size:12px;color:var(--mute);font-weight:700}
+@media(prefers-reduced-motion:no-preference){#buddy img{animation:breathe 3.2s ease-in-out infinite}#buddy.talk img{animation:hop .45s ease-in-out 2}}
+@keyframes breathe{50%{transform:scaleY(1.03)}}
+@keyframes hop{50%{transform:translateY(-10px) rotate(-3deg)}}
+@media(max-width:600px){#buddy button{width:66px;height:72px}}
+main{padding-bottom:120px}
+body.locked>header,body.locked>main,body.locked #buddy,body.locked #visitors{display:none!important}
+#gate{display:none;min-height:100vh;place-items:center;padding:24px 16px;background:var(--green)}
+body.locked #gate{display:grid}
+.gcard{background:var(--card);color:var(--ink);border-radius:24px;padding:clamp(24px,5vw,40px);width:min(440px,100%);display:grid;gap:12px;justify-items:start;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.gcard h1{color:var(--ink)}.gcard p{margin:0;color:var(--mute)}
+.gcard input,.gcard .btn{width:100%}
+.gmsg:empty{display:none}.gmsg{background:var(--greenS);color:var(--ink)!important;border-radius:12px;padding:10px 12px;width:100%}
+.gmsg.err{background:var(--pinkS)}
+.gpets{display:flex;gap:6px;align-items:flex-end;margin-top:6px}.gpets img{height:64px;width:auto}
+.gback{font-size:14px;color:var(--mute)}
+.pet.me{padding:2px 14px;font-size:14px}
+.pill.online{color:#d6e8dc}.pill.online:empty{display:none}.pill.online:before{background:#5fd39a}
+.handoff{margin-bottom:18px;display:grid;gap:12px}
+.hoHead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}.hoHead h3{margin:0;font:600 22px/1.2 'Bricolage Grotesque',system-ui,sans-serif}
+#hoList{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+#hoList details{grid-column:1/-1;font-size:14px}#hoList details .ho{margin-top:8px}
+#hoList summary{cursor:pointer;color:var(--mute);font-weight:700;min-height:32px}
+.ho{border-radius:14px;padding:12px 14px;display:grid;gap:4px;position:relative}
+.ho.c-Shanda{background:var(--periS)}.ho.c-Summer{background:var(--pinkS)}.ho.c-Both{background:var(--greenS)}
+.ho p{margin:0;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;padding-right:30px}.ho .hm{font-size:13px}
+.ho .x{position:absolute;right:2px;top:2px;width:36px;height:36px;font-size:18px}
+.hoForm{display:grid;grid-template-columns:minmax(0,1fr) 140px auto;gap:10px;align-items:start}
+.hoForm textarea{min-height:48px}
+.ideaForm,.winForm{display:grid;gap:10px;margin-bottom:18px}
+.ideaRow{display:flex;flex-wrap:wrap;gap:10px}.ideaRow>select,.ideaRow>input{flex:1 1 150px;width:auto}
+.idea{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 8px;display:flex;flex-direction:column;gap:8px}
+.idea p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.idea.used{opacity:.55}.idea.used p{text-decoration:line-through}
+.idea footer{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.ai{border:2px dashed var(--peri);background:var(--periS);border-radius:16px;padding:14px;margin-bottom:16px;display:grid;gap:8px}
+.ai h3{margin:0;font-size:14px;color:var(--peri)}
+.ai li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
+.win{display:flex;flex-direction:column;gap:8px}
+.win h3{font:600 21px/1.2 'Bricolage Grotesque',system-ui,sans-serif;margin:0}
+.win blockquote{margin:0;padding-left:12px;border-left:3px solid var(--peri);white-space:pre-wrap;overflow-wrap:anywhere}
+.win p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.win footer{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;color:var(--mute);margin-top:auto}
+.askCard{display:grid;gap:12px}
+.askCard>.btn,.winForm>.btn{justify-self:start;padding-inline:24px}
+.btn:disabled{opacity:.5;cursor:default}
+.out{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}.out:empty{display:none}
+.out.load{color:var(--mute)}
+.trow{display:grid;grid-template-columns:28px minmax(0,2fr) repeat(3,minmax(0,1fr));gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.trow input[type=checkbox]{width:22px;height:22px;min-height:0}
+.ev.gc,.wi.e.gc{background:var(--bg)!important;color:var(--mute)!important;border:1px solid var(--line)}
+#visitors{position:fixed;right:110px;bottom:max(14px,env(safe-area-inset-bottom));z-index:4;display:flex;gap:8px;pointer-events:none}
+#visitors.solo{right:14px}
+.visitor{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 8px 4px}
+.visitor img{height:56px;width:auto}
+@media(max-width:600px){#visitors{right:86px}.visitor img{height:42px}.hoForm{grid-template-columns:minmax(0,1fr)}.trow{grid-template-columns:28px minmax(0,1fr)}.trow>select,.trow>input[type=date]{grid-column:2}}
+nav{max-width:1240px;margin:22px auto 0;display:flex;gap:2px;overflow-x:auto;position:relative}
+nav a{color:#d6e8dc;text-decoration:none;padding:12px 16px;border-radius:12px 12px 0 0;font-weight:700;white-space:nowrap;min-height:44px;flex:none}
+nav a.on{background:var(--bg);color:var(--ink)}
+nav a i{font-style:normal;font-weight:500;opacity:.7;margin-left:6px}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,36px) max(5vw,16px) 60px}
+h2.v{font:600 clamp(24px,3vw,32px)/1.1 'Bricolage Grotesque',system-ui,sans-serif;margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.btn{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:500}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.pri{background:var(--green);color:#fff;border-color:var(--green);font-weight:700}
+.btn.sm{min-height:38px;padding:5px 12px;font-size:14px}
+.btn.danger{color:var(--pink)}
+.pill{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.pill:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.pill.live:before{background:#3bb273}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,24px)}
+form.add{display:grid;grid-template-columns:minmax(0,3fr) repeat(4,minmax(0,1fr)) auto;gap:10px;margin-bottom:22px}
+input,select,textarea{font-size:16px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+textarea{resize:vertical;min-height:90px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.grp{margin-top:22px}.grp:first-child{margin-top:0}
+.grp h3{font-size:13px;font-weight:700;color:var(--mute);margin:0 0 8px;display:flex;gap:8px}
+.grp h3.late{color:var(--pink)}
+ul{list-style:none;margin:0;padding:0}
+.task{display:flex;gap:12px;align-items:center;padding:10px 4px;border-top:1px solid var(--line)}
+.task:first-child{border-top:0}
+.chk{flex:none;width:28px;height:28px;border-radius:9px;border:2px solid var(--greenT);background:none;cursor:pointer;display:grid;place-items:center;padding:0}
+.done .chk{background:var(--greenT)}.done .chk:after{content:"";width:7px;height:12px;border:solid var(--card);border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.tbody{flex:1;cursor:pointer;background:none;border:0;text-align:left;padding:4px 0;min-height:44px}
+.done .ttl{text-decoration:line-through;color:var(--mute)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px;font-size:13px;color:var(--mute)}
+.tag{border-radius:99px;padding:1px 9px;font-size:13px;font-weight:700;white-space:nowrap}
+.w-Shanda{background:var(--periS);color:var(--peri)}.w-Summer{background:var(--pinkS);color:var(--pink)}.w-Both{background:var(--greenS);color:var(--greenT)}
+.w-none{background:var(--bg);color:var(--mute)}
+.due.late{color:var(--pink);font-weight:700}
+.x{flex:none;width:44px;height:44px;border:0;background:none;color:var(--mute);cursor:pointer;border-radius:10px;font-size:20px}
+.x:hover{background:var(--greenS)}
+.empty{color:var(--mute);padding:28px 8px;text-align:center}
+/* week */
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+.sum div{border-radius:16px;padding:14px 18px}
+.sum b{display:block;font:700 30px/1.1 'Bricolage Grotesque',system-ui,sans-serif}
+.sum span{font-size:14px}
+.sum .late{background:var(--pinkS);color:var(--pink)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
+.wday{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;min-height:180px;display:flex;flex-direction:column;gap:6px}
+.wday.tod{border-color:var(--greenT);box-shadow:inset 0 3px 0 var(--greenT)}
+.wday.past{opacity:.6}
+.wday h3{margin:0 0 4px;font-size:14px;display:flex;justify-content:space-between;gap:6px}
+.wday h3 span{color:var(--mute);font-weight:500}
+.wi{font-size:13px;line-height:1.35;border-radius:8px;padding:5px 7px;display:flex;gap:6px;align-items:flex-start;background:none;border:0;text-align:left;width:100%;cursor:pointer}
+.wi.e.c-Shanda{background:var(--periS)}.wi.e.c-Summer{background:var(--pinkS)}.wi.e.c-Both{background:var(--greenS)}
+.wi.t{border:1px dashed var(--line)}
+.wi .bx{flex:none;width:14px;height:14px;border-radius:4px;border:2px solid currentColor;margin-top:2px}
+.wi em{font-style:normal;font-weight:700;white-space:nowrap}
+.wi small{display:block;color:var(--mute);font-size:12px}
+.free{color:var(--mute);font-size:13px}
+/* calendar */
+.calhead{display:flex;align-items:center;gap:8px}
+.calhead h2{margin:0 8px;min-width:8ch}
+.wk,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.wk div{font-size:13px;color:var(--mute);font-weight:700;padding:6px}
+.cal{gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.day{background:var(--card);min-height:112px;padding:6px;border:0;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;align-items:stretch}
+.day.out{background:var(--bg);color:var(--mute)}
+.day.sel{box-shadow:inset 0 0 0 2px var(--peri)}
+.n{font-size:13px;font-weight:700;width:26px;height:26px;display:grid;place-items:center;border-radius:50%}
+.tod .n{background:var(--green);color:#fff}
+.ev{font-size:12px;line-height:1.3;border-radius:6px;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev.task-ev{background:none;border:1px dashed currentColor}
+.more{font-size:12px;color:var(--mute);padding-left:4px}
+.dots{display:none;gap:3px;flex-wrap:wrap}.dots i{width:6px;height:6px;border-radius:50%;background:currentColor}
+.c-Shanda{color:var(--peri)}.c-Summer{color:var(--pink)}.c-Both{color:var(--greenT)}
+.day.offd,.wday.offd{background-image:repeating-linear-gradient(135deg,transparent 0 7px,var(--offc) 7px 10px)}
+.ev.off,.wi.off{font-weight:700;background:var(--card);border:2px solid currentColor}
+.wi.off{justify-content:center;padding:4px 7px}
+.ev.blk,.wi.e.blk{border-left:4px solid currentColor}
+label.fl{display:grid;gap:3px;font-size:13px;font-weight:700;color:var(--mute)}
+.quick{gap:6px}
+.ev.c-Shanda{background:var(--periS)}.ev.c-Summer{background:var(--pinkS)}.ev.c-Both{background:var(--greenS)}
+.split{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;align-items:start}
+.agenda h3{font:600 22px/1.2 'Bricolage Grotesque',system-ui,sans-serif;margin:0 0 12px}
+.agenda li{display:grid;grid-template-columns:5.5em minmax(0,1fr) 44px;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.agenda .tm{font-weight:700;font-size:14px;line-height:1.25}
+form.ev-add{display:grid;gap:10px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+/* clients */
+.clients{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.cc{display:flex;flex-direction:column;gap:10px}
+.cc h3{font:600 22px/1.15 'Bricolage Grotesque',system-ui,sans-serif;margin:0}
+.cc .tags{display:flex;flex-wrap:wrap;gap:6px}
+.st-Active{background:var(--greenS);color:var(--greenT)}.st-Onboarding{background:var(--periS);color:var(--peri)}
+.st-Proposal{background:var(--pinkS);color:var(--pink)}.st-Paused,.st-Past{background:var(--bg);color:var(--mute)}
+.cc dl{margin:0;display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 10px;font-size:14px}
+.cc dt{color:var(--mute)}.cc dd{margin:0;overflow-wrap:anywhere;white-space:pre-line}
+.cc .open{border-top:1px solid var(--line);padding-top:10px;font-size:14px}
+.cc .open li{display:flex;gap:8px;justify-content:space-between;padding:2px 0}
+.cc .open li span:last-child{color:var(--mute);white-space:nowrap}
+.cc .acts{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+.cc.past{opacity:.7}
+/* notes */
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:20px}
+.note{border-radius:16px;padding:16px 16px 8px;white-space:pre-wrap;overflow-wrap:anywhere;display:flex;flex-direction:column;gap:10px}
+.note.c-Shanda{background:var(--periS)}.note.c-Summer{background:var(--pinkS)}.note.c-Both{background:var(--greenS)}
+.note p{margin:0;color:var(--ink)}.note footer{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute)}
+form.note-add{display:grid;grid-template-columns:minmax(0,1fr) 160px auto;gap:10px;align-items:start}
+/* modal + toast */
+#ov{position:fixed;inset:0;background:rgba(10,20,15,.55);display:grid;place-items:center;padding:16px;z-index:6}
+#ov form{background:var(--card);border-radius:20px;padding:22px;width:min(560px,100%);max-height:92vh;overflow:auto;display:grid;gap:10px}
+#ov h2{margin:0 0 4px}
+#ov label{font-size:13px;font-weight:700;color:var(--mute);display:grid;gap:4px}
+#ov .acts{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:6px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:99px;display:none;gap:12px;align-items:center;z-index:7;max-width:92vw}
+#toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;min-height:36px;cursor:pointer}
+[hidden]{display:none!important}
+@media(max-width:1000px){.week{grid-template-columns:minmax(0,1fr)}.wday{min-height:0}.wday.past{display:none}}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}form.add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form.add .t{grid-column:1/-1}.right{align-items:flex-start}}
+@media(max-width:600px){.day{min-height:58px;align-items:center}.day .ev,.day .more{display:none}.dots{display:flex}
+ .pets>span:first-child{flex-basis:100%} form.note-add{grid-template-columns:minmax(0,1fr)}.clock b{font-size:17px}header>svg.deco{width:220px;height:220px;right:-90px}.row2{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.task,.note,.wi{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
+</style>
+</head>
+<body class="locked">
+<div id="gate">
+  <form class="gcard" id="fGate">
+    <svg viewBox="0 0 52 52" width="56" height="56" aria-hidden="true"><circle cx="26" cy="26" r="26" fill="#234A2F"/><path d="M26 40c0-10 0-16 9-24-1 10-3 16-9 24z" fill="#FAF5EE"/><path d="M26 40c0-8 0-13-8-19 1 8 3 13 8 19z" fill="#A9C08B"/></svg>
+    <h1>evermore <em>HQ</em></h1>
+    <p>Team sign-in for Shanda &amp; Summer.</p>
+    <label class="fl" for="gEmail">Your Evermore email</label>
+    <input id="gEmail" type="email" autocomplete="email" required placeholder="you@itsevermoremedia.com">
+    <button class="btn pri" id="gBtnGo">Email me a sign-in link</button>
+    <p class="gmsg" id="gMsg" role="status"></p>
+    <div class="gpets"><img src="assets/hq/mila.png" alt=""><img src="assets/hq/koa.png" alt=""><img src="assets/hq/zoe.png" alt=""></div>
+    <a class="gback" href="index.html">Back to itsevermoremedia.com</a>
+  </form>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+</defs></svg>
+<header>
+  <svg class="deco" viewBox="0 0 340 340" aria-hidden="true">
+    <circle cx="200" cy="140" r="130" fill="#2c5a3a"/><circle cx="120" cy="230" r="70" fill="#D4C2F2" opacity=".35"/>
+    <circle cx="250" cy="250" r="40" fill="#F7DE7A" opacity=".45"/>
+  </svg>
+  <div class="top">
+    <div class="brand">
+      <svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="26" fill="#f1f7f3"/>
+        <path d="M26 40c0-10 0-16 9-24-1 10-3 16-9 24z" fill="#234A2F"/><path d="M26 40c0-8 0-13-8-19 1 8 3 13 8 19z" fill="#A9C08B"/></svg>
+      <div><h1>evermore <em>HQ</em></h1><p class="sub">Shanda &amp; Summer’s shared desk</p></div>
+    </div>
+    <div class="right">
+      <div class="clocks">
+        <div class="clock"><b id="ckF">–</b><span>Folsom</span></div>
+        <div class="clock"><b id="ckA">–</b><span>Asheville</span></div>
+      </div>
+      <div class="pets meSel" id="meSel"><span id="meName">Signed in</span>
+        <button class="pet me" id="signOut" type="button">Sign out</button>
+        <span class="pill online" id="online"></span>
+      </div>
+      <div class="pets" id="pets"><span>Pick your assistant</span>
+        <button class="pet" data-pet="mila" aria-pressed="false"><img src="assets/hq/mila.png" alt="">Mila</button>
+        <button class="pet" data-pet="koa" aria-pressed="false"><img src="assets/hq/koa.png" alt="">Koa</button>
+        <button class="pet" data-pet="zoe" aria-pressed="false"><img src="assets/hq/zoe.png" alt="">Zoe</button>
+      </div>
+    </div>
+  </div>
+  <nav>
+    <a href="#week" id="n-week">This week</a>
+    <a href="#todo" id="n-todo">To-do<i id="cnt"></i></a>
+    <a href="#calendar" id="n-calendar">Calendar</a>
+    <a href="#clients" id="n-clients">Clients</a>
+    <a href="#ideas" id="n-ideas">Ideas</a>
+    <a href="#wins" id="n-wins">Wins</a>
+    <a href="#notes" id="n-notes">Notes</a>
+    <a href="#ask" id="n-ask">Ask Claude</a>
+  </nav>
+</header>
+<main>
+  <div class="bar">
+    <div class="seg" id="who"></div>
+    <span class="pill" id="sync">Connecting…</span>
+  </div>
+
+  <section id="v-week">
+    <div class="bar"><h2 class="v" id="wkTitle"></h2>
+      <div class="seg"><button class="btn" id="wPrev" aria-label="Previous week">‹</button><button class="btn" id="wNow">This week</button><button class="btn" id="wNext" aria-label="Next week">›</button></div></div>
+    <div class="card handoff">
+      <div class="hoHead"><h3>Handoffs</h3><span class="free">Leave one when you sign off, so the other coast knows where things stand.</span></div>
+      <div id="hoList"></div>
+      <form id="fHo" class="hoForm"><label class="sr" for="hoT">Handoff note</label><textarea id="hoT" required maxlength="800" placeholder="Signing off? e.g. Sent Wortham calendar, waiting on Kathryn’s photos"></textarea>
+        <select id="hoW" aria-label="From"></select><button class="btn pri">Post handoff</button></form>
+    </div>
+    <div class="sum" id="sum"></div>
+    <div class="week" id="week"></div>
+  </section>
+
+  <section id="v-todo" hidden>
+    <form class="add card" id="fTask">
+      <label class="sr" for="tT">Task</label><input class="t" id="tT" placeholder="Add a task… e.g. Draft Wortham December calendar" required maxlength="200">
+      <label class="sr" for="tW">Who</label><select id="tW"></select>
+      <label class="sr" for="tC">Client</label><select id="tC"></select>
+      <label class="sr" for="tD">Due</label><input id="tD" type="date">
+      <label class="sr" for="tR">Repeats</label><select id="tR"></select>
+      <button class="btn pri" id="tBtn">Add</button>
+    </form>
+    <div class="bar"><select id="cF" aria-label="Filter by client" style="max-width:280px"></select>
+      <button class="btn" id="doneT" type="button">Show done</button></div>
+    <div class="card" id="tasks"></div>
+  </section>
+
+  <section id="v-calendar" hidden>
+    <div class="split">
+      <div>
+        <div class="bar"><div class="calhead">
+          <button class="btn" id="prev" aria-label="Previous month">‹</button>
+          <h2 class="v" id="mName"></h2>
+          <button class="btn" id="next" aria-label="Next month">›</button></div>
+          <div class="seg"><button class="btn" id="gBtn" hidden>Show my Google Calendar</button><button class="btn" id="goToday">Today</button></div></div>
+        <p class="free" id="gNote" hidden>Google Calendar events are only visible to you.</p>
+        <div class="wk"><div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div></div>
+        <div class="cal" id="cal"></div>
+      </div>
+      <div class="card agenda">
+        <h3 id="aDay"></h3>
+        <ul id="aList"></ul>
+        <form class="ev-add" id="fEv">
+          <div class="seg quick"><button type="button" class="btn sm" data-kind="Day off">+ Day off</button><button type="button" class="btn sm" data-kind="Time block">+ Time block</button><button type="button" class="btn sm" data-kind="Meeting">+ Event</button></div>
+          <label class="sr" for="eT">Title</label><input id="eT" placeholder="Add an event… e.g. Huckleberry shoot" maxlength="160">
+          <div class="row2"><select id="eW" aria-label="Who"></select><select id="eK" aria-label="Type"></select></div>
+          <div class="row2"><label class="fl">Date<input id="eD" type="date" required></label><label class="fl" id="eEw" hidden>Through<input id="eE" type="date"></label></div>
+          <div class="row2" id="eTimes"><label class="fl">Start<input id="eM" type="time"></label><label class="fl">End<input id="eM2" type="time"></label></div>
+          <select id="eC" aria-label="Client"></select>
+          <button class="btn pri">Add to calendar</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-clients" hidden>
+    <div class="bar"><h2 class="v">Clients</h2>
+      <div class="seg"><button class="btn" id="pastT" type="button">Show past</button><button class="btn pri" id="addC" type="button">Add client</button></div></div>
+    <div class="clients" id="clients"></div>
+  </section>
+
+  <section id="v-ideas" hidden>
+    <form class="card ideaForm" id="fIdea">
+      <label class="sr" for="iT">Idea</label><textarea id="iT" required maxlength="1000" placeholder="Content idea… e.g. Behind-the-scenes reel of a show load-in"></textarea>
+      <div class="ideaRow"><select id="iC" aria-label="Client"></select><select id="iS" aria-label="Season"></select><select id="iF" aria-label="Format"></select><select id="iW" aria-label="Added by"></select><button class="btn pri">Save idea</button></div>
+    </form>
+    <div class="bar"><div class="seg"><select id="iCF" aria-label="Filter by client"></select><select id="iSF" aria-label="Filter by season"></select><button class="btn" id="usedT" type="button">Show used</button></div>
+      <button class="btn pri" id="iAI" type="button" hidden>Get 5 ideas from Claude</button></div>
+    <div id="aiIdeas"></div>
+    <div class="notes" id="ideas"></div>
+  </section>
+
+  <section id="v-wins" hidden>
+    <form class="card winForm" id="fWin">
+      <div class="ideaRow"><select id="wC" aria-label="Client"></select><select id="wK" aria-label="Type"></select><input id="wD" type="date" aria-label="Date"><select id="wW" aria-label="Added by"></select></div>
+      <label class="sr" for="wH">Headline</label><input id="wH" required maxlength="160" placeholder="Headline… e.g. Reels reach up 240% in October">
+      <label class="sr" for="wX">Details</label><textarea id="wX" maxlength="1500" placeholder="Details, numbers, or the client’s exact words"></textarea>
+      <button class="btn pri">Save win</button>
+    </form>
+    <div class="bar"><select id="wCF" aria-label="Filter by client" style="max-width:280px"></select><span class="free" id="winCount"></span></div>
+    <div class="clients" id="wins"></div>
+  </section>
+
+  <section id="v-ask" hidden>
+    <div class="bar"><h2 class="v">Ask Claude</h2><div class="seg" id="askModes">
+      <button type="button" data-mode="email" class="on">Email → tasks</button><button type="button" data-mode="plan">Plan my week</button><button type="button" data-mode="cap">Captions &amp; hooks</button></div></div>
+    <p class="free" id="askOff" hidden>Ask Claude turns on once the site is on Vercel with an Anthropic API key. See HQ-SETUP.md in the website repo.</p>
+    <div class="card askCard" id="m-email">
+      <label class="fl" for="aE">Paste a client email or message</label>
+      <textarea id="aE" maxlength="12000" style="min-height:160px" placeholder="e.g. Hi! Could you get the December newsletter to me by the 5th and a few holiday reels the week after?"></textarea>
+      <button class="btn pri" id="aEgo" type="button">Find tasks</button>
+      <div id="aEout"></div>
+    </div>
+    <div class="card askCard" id="m-plan" hidden>
+      <div class="ideaRow"><select id="aPW" aria-label="Plan for"></select><button class="btn pri" id="aPgo" type="button">Plan my week</button></div>
+      <p class="free">Uses this week’s tasks, events, days off and time blocks (plus your Google Calendar if it’s showing).</p>
+      <div class="out" id="aPout"></div>
+    </div>
+    <div class="card askCard" id="m-cap" hidden>
+      <div class="ideaRow"><select id="aCC" aria-label="Client"></select><select id="aCP" aria-label="Platform"></select></div>
+      <label class="sr" for="aCT">Topic</label><input id="aCT" maxlength="300" placeholder="Topic or post idea… e.g. Holiday gift guide, new show announcement">
+      <button class="btn pri" id="aCgo" type="button">Get captions &amp; hooks</button>
+      <div class="out" id="aCout"></div>
+      <button class="btn" id="aCsave" type="button" hidden>Save to Idea bank</button>
+    </div>
+  </section>
+
+  <section id="v-notes" hidden>
+    <form class="note-add card" id="fNote">
+      <label class="sr" for="nT">Note</label><textarea id="nT" placeholder="Ideas, links, client feedback… (no passwords)" required maxlength="2000"></textarea>
+      <select id="nW" aria-label="From"></select>
+      <button class="btn pri">Pin note</button>
+    </form>
+    <div class="notes" id="notes"></div>
+  </section>
+</main>
+
+<div id="ov" hidden>
+  <form id="fC">
+    <h2 class="v" id="cTitle">Client</h2>
+    <label>Name<input id="c_name" required maxlength="120"></label>
+    <div class="row2"><label>Status<select id="c_status"></select></label><label>Lead<select id="c_lead"></select></label></div>
+    <div class="row2"><label>Package<select id="c_pkg"></select></label><label>Main contact<input id="c_contact" maxlength="120"></label></div>
+    <div class="row2"><label>Email<input id="c_email" type="email" maxlength="160"></label><label>Phone<input id="c_phone" maxlength="40"></label></div>
+    <label>Platforms<input id="c_platforms" maxlength="200" placeholder="Instagram, Facebook, TikTok, newsletter…"></label>
+    <label>Rhythm / deliverables<input id="c_rhythm" maxlength="240" placeholder="e.g. 3 posts/week, calendar on the 1st &amp; 15th"></label>
+    <label>Links (one per line, https://…)<textarea id="c_links" maxlength="1000" style="min-height:70px"></textarea></label>
+    <label>Notes<textarea id="c_notes" maxlength="2000"></textarea></label>
+    <div class="acts"><button type="button" class="btn danger" id="cDel">Delete client</button>
+      <span class="seg"><button type="button" class="btn" id="cCancel">Cancel</button><button class="btn pri">Save</button></span></div>
+  </form>
+</div>
+<div id="visitors" aria-live="polite"></div>
+<div id="buddy" hidden><div id="bub" role="status" aria-live="polite"></div><button id="buddyBtn" type="button" aria-label="Talk to your assistant"><img id="bImg" src="assets/hq/mila.png" alt=""></button></div>
+<div id="toast" role="status"><span id="tMsg"></span><button id="tUndo" hidden>Undo</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="assets/hq/config.js"></script>
+<script>
+{
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WHO=['Shanda','Summer','Both'];
+const DEFAULT_CLIENTS=['Cash Practice','Dr. Margie','Huckleberry House','Wortham Center','Nonstop Athletics','Kaileen (midwifery)','Realtor duo'];
+const KINDS=['Meeting','Time block','Day off','Content shoot','Content calendar due','Posting','Deadline','Other'];
+const TZ={Shanda:' PT',Summer:' ET'};
+const SEASONS=['Anytime','Winter','Spring','Summer','Fall','Holidays'];
+const FORMATS=['Reel','Carousel','Story','Post','Newsletter','Blog','Pinterest','TikTok'];
+const WINK=['Result','Client feedback','Milestone'];
+const PLATFORMS=['Instagram','TikTok','Facebook','LinkedIn','Pinterest','Newsletter'];
+const STATUS=['Active','Onboarding','Proposal','Paused','Past'];
+const PKG=['','Root','Bloom','Everlasting','Custom'];
+const REP={'':'Doesn’t repeat',weekly:'Weekly',biweekly:'Every 2 weeks',semi:'1st & 15th',monthly:'Monthly'};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const nice=s=>parse(s).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const tm=t=>{if(!t)return 'All day';const[h,m]=t.split(':').map(Number);return `${(h%12)||12}:${pad(m)} ${h<12?'AM':'PM'}`};
+const tmS=t=>t?tm(t).replace(':00','').replace(' ','').toLowerCase():'';
+const isOff=e=>e.kind==='Day off';
+const lastDay=e=>e.end&&e.end>e.date?e.end:e.date;
+const onDay=(e,k)=>e.date<=k&&k<=lastDay(e);
+const offLabel=e=>(okWho(e.who)==='Both'?'Both':okWho(e.who))+' off'+(e.title?' · '+e.title:'');
+const tRange=(e,short)=>{if(isOff(e))return 'Off';if(!e.time)return 'All day';const f=short?tmS:tm;
+  return f(e.time)+(e.endTime?'–'+f(e.endTime):'')+(TZ[e.who]||'')};
+const byTime=(a,b)=>(isOff(b)-isOff(a))||(a.time||'').localeCompare(b.time||'');
+const offStyle=offs=>offs.length?` style="--offc:var(--${okWho(offs[0].who)==='Shanda'?'periS':okWho(offs[0].who)==='Summer'?'pinkS':'greenS'})"`:'';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const okWho=w=>WHO.includes(w)?w:'Both';
+const wLabel=w=>okWho(w)==='Both'?'Shared':okWho(w);
+const today=()=>ymd(new Date());
+const weekStart=s=>{const d=parse(s);return addDays(s,-((d.getDay()+6)%7))};
+const opts=(arr,first)=>(first!=null?`<option value="">${esc(first)}</option>`:'')+arr.map(v=>`<option>${esc(v)}</option>`).join('');
+function nextDue(due,rep){const d=parse(due),y=d.getFullYear(),m=d.getMonth(),day=d.getDate();
+  if(rep==='weekly')return addDays(due,7);if(rep==='biweekly')return addDays(due,14);
+  if(rep==='semi')return day<15?ymd(new Date(y,m,15)):ymd(new Date(y,m+1,1));
+  if(rep==='monthly'){const last=new Date(y,m+2,0).getDate();return ymd(new Date(y,m+1,Math.min(day,last)))}return ''}
+
+const S={tasks:[],events:[],notes:[],clients:[],handoffs:[],ideas:[],wins:[],showUsed:false,iClient:'',iSeason:'',wClient:'',who:'All',client:'',showDone:false,showPast:false,
+  month:new Date(),sel:today(),wk:weekStart(today()),edit:null,cEdit:null};
+S.month.setDate(1);
+let db=null,undo=null,tTimer,lastClientKey='';
+const local={tasks:new Map(),events:new Map(),notes:new Map(),clients:new Map(),handoffs:new Map(),ideas:new Map(),wins:new Map()};
+
+/* ---------- static fills ---------- */
+for(const id of ['tW','eW','nW','iW','wW'])$(id).innerHTML=opts(WHO);
+$('hoW').innerHTML=opts(['Shanda','Summer']);$('aPW').innerHTML=opts(['Shanda','Summer']);
+$('iS').innerHTML=opts(SEASONS);$('iSF').innerHTML=opts(SEASONS.slice(1),'All seasons');$('iF').innerHTML=opts(FORMATS);
+$('wK').innerHTML=opts(WINK);$('aCP').innerHTML=opts(PLATFORMS);$('wD').value=today();
+$('eK').innerHTML=opts(KINDS);
+$('tR').innerHTML=Object.entries(REP).map(([k,v])=>`<option value="${k}">${esc(v)}</option>`).join('');
+$('c_status').innerHTML=opts(STATUS);$('c_lead').innerHTML=opts(WHO,'Unassigned');
+$('c_pkg').innerHTML=PKG.map(p=>`<option value="${p}">${p||'—'}</option>`).join('');
+let ME=null;try{const m=localStorage.getItem('ehq-me');if(m==='Shanda'||m==='Summer')ME=m}catch(e){}
+function applyMe(){for(const id of ['tW','eW','nW','iW','wW','hoW','aPW'])if(ME)$(id).value=ME;
+  for(const b of document.querySelectorAll('[data-me]'))b.setAttribute('aria-pressed',String(b.dataset.me===ME))}
+applyMe();
+const rememberMe=()=>{};
+
+/* ---------- clocks ---------- */
+const clock=()=>{const o={hour:'numeric',minute:'2-digit'};
+  $('ckF').textContent=new Date().toLocaleTimeString('en-US',{...o,timeZone:'America/Los_Angeles'});
+  $('ckA').textContent=new Date().toLocaleTimeString('en-US',{...o,timeZone:'America/New_York'})};
+clock();setInterval(clock,20000);
+
+/* ---------- data layer ---------- */
+function toast(msg,canUndo){$('tMsg').textContent=msg;$('tUndo').hidden=!canUndo;$('toast').style.display='flex';
+  clearTimeout(tTimer);tTimer=setTimeout(()=>{$('toast').style.display='none';if(canUndo)undo=null},6000)}
+const fail=()=>toast("Couldn't save. Check that you have edit access.");
+function refreshLocal(col){S[col]=[...local[col].values()];render()}
+async function save(col,id,obj){
+  if(db){try{await db.doc(col+'/'+id).set(obj)}catch(e){fail()}}
+  else{local[col].set(id,{id,...obj});refreshLocal(col)}}
+async function patch(col,id,obj){
+  if(db){try{await db.doc(col+'/'+id).update(obj)}catch(e){fail()}}
+  else{Object.assign(local[col].get(id)||{},obj);refreshLocal(col)}}
+async function remove(col,id){
+  const it=S[col].find(x=>x.id===id);if(!it)return;
+  const {id:_,...rest}=it;undo={col,id,obj:rest};
+  if(db){try{await db.doc(col+'/'+id).delete()}catch(e){fail();return}}
+  else{local[col].delete(id);refreshLocal(col)}
+  toast('Deleted.',true)}
+$('tUndo').onclick=()=>{if(undo){save(undo.col,undo.id,undo.obj);undo=null}$('toast').style.display='none'};
+const rows=snap=>{const a=snap?.docs||(Array.isArray(snap)?snap:[]);
+  return a.map(d=>({...(typeof d.data==='function'?d.data():(d.data&&typeof d.data==='object'?d.data:d)),id:d.id}))};
+function toggleTask(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;
+  if(!t.done&&t.repeat&&REP[t.repeat]&&!t.spawned){
+    const due=nextDue(t.due||today(),t.repeat);
+    patch('tasks',t.id,{done:true,doneAt:Date.now(),spawned:true});
+    save('tasks',uid(),{title:t.title,who:t.who,client:t.client||'',due,repeat:t.repeat,done:false,doneAt:0,created:Date.now()});
+    toast('Done! Next one is set for '+nice(due)+'.');petDone()}
+  else{const was=!!t.done;patch('tasks',t.id,{done:!was,doneAt:was?0:Date.now()});if(!was)petDone()}}
+
+/* ---------- helpers ---------- */
+function visible(arr){return arr.filter(x=>S.who==='All'||x.who===S.who||x.who==='Both')}
+function clientNames(){const live=S.clients.filter(c=>c.status!=='Past').map(c=>c.name).filter(Boolean).sort((a,b)=>a.localeCompare(b));
+  const base=S.clients.length?live:DEFAULT_CLIENTS;return ['Evermore (internal)',...base,'Other']}
+function fillClientSelects(){
+  const names=clientNames(),key=names.join('|');if(key===lastClientKey)return;lastClientKey=key;
+  for(const[id,first]of[['tC','Client…'],['eC','Client…'],['cF','All clients'],['iC','Any client'],['iCF','All clients'],['wC','Client…'],['wCF','All clients'],['aCC','Client…']]){const el=$(id),v=el.value;
+    const list=v&&!names.includes(v)?[...names,v]:names;el.innerHTML=opts(list,first);el.value=v}}
+const whoTag=w=>`<span class="tag w-${okWho(w)}">${wLabel(w)}</span>`;
+
+/* ---------- render: who filter ---------- */
+function renderWho(){$('who').innerHTML=['All',...WHO].map(w=>`<button type="button" data-w="${w}" class="${S.who===w?'on':''}">${w==='Both'?'Shared':w==='All'?'Everyone':w}</button>`).join('')}
+
+/* ---------- render: week ---------- */
+function renderWeek(){
+  const td=today(),days=[...Array(7)].map((_,i)=>addDays(S.wk,i)),end=days[6];
+  const s=parse(S.wk),e=parse(end);
+  $('wkTitle').textContent=(S.wk===weekStart(td)?'This week · ':'')+s.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' – '+e.toLocaleDateString(undefined,{month:s.getMonth()===e.getMonth()?undefined:'short',day:'numeric'});
+  const inWk=x=>x>=S.wk&&x<=end;
+  const per=w=>{const t=S.tasks.filter(x=>!x.done&&x.due&&inWk(x.due)&&(x.who===w||x.who==='Both')).length;
+    const mine=S.events.filter(x=>x.who===w||x.who==='Both');
+    const ev=mine.filter(x=>!isOff(x)&&inWk(x.date)).length;
+    const off=days.filter(k=>mine.some(x=>isOff(x)&&onDay(x,k))).length;return{t,ev,off}};
+  const late=visible(S.tasks).filter(t=>!t.done&&t.due&&t.due<td).length;
+  $('sum').innerHTML=['Shanda','Summer'].filter(w=>S.who==='All'||S.who===w||S.who==='Both').map(w=>{const p=per(w);
+    return `<div class="w-${w}"><b>${p.t} task${p.t===1?'':'s'}</b><span>${w} · ${p.ev} event${p.ev===1?'':'s'}${p.off?` · ${p.off} day${p.off===1?'':'s'} off`:''} (incl. shared)</span></div>`}).join('')
+    +(late?`<div class="late"><b>${late} overdue</b><span>Catch these up in To-do</span></div>`:'');
+  $('week').innerHTML=days.map(k=>{
+    const all=[...visible(S.events).filter(x=>onDay(x,k)),...gItems(k)].sort(byTime),offs=all.filter(isOff),ev=all.filter(x=>!isOff(x));
+    const tk=visible(S.tasks).filter(x=>!x.done&&x.due===k);
+    const d=parse(k);
+    const items=offs.map(x=>`<button class="wi off c-${okWho(x.who)}" data-goday="${k}">${esc(offLabel(x))}</button>`).join('')
+      +ev.map(x=>`<button class="wi e${x.kind==='Time block'?' blk':''}${x.g?' gc':''} c-${okWho(x.who)}" data-goday="${k}"><span><em>${esc(tRange(x,true))}</em> ${esc(x.title)}${x.client?`<small>${esc(x.client)}</small>`:''}</span></button>`).join('')
+      +tk.map(x=>`<button class="wi t c-${okWho(x.who)}" data-done="${esc(x.id)}" aria-label="Mark done: ${esc(x.title)}"><span class="bx"></span><span style="color:var(--ink)">${esc(x.title)}${x.client?`<small>${esc(x.client)}</small>`:''}</span></button>`).join('');
+    return `<div class="wday${k===td?' tod':''}${k<td?' past':''}${offs.length?' offd':''}"${offStyle(offs)}><h3>${d.toLocaleDateString(undefined,{weekday:'short'})} <span>${d.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></h3>${items||'<span class="free">Free</span>'}</div>`}).join('')}
+
+/* ---------- render: tasks ---------- */
+function taskRow(t){
+  const td=today();const late=!t.done&&t.due&&t.due<td;
+  const dueTxt=!t.due?'':t.due===td?'Today':t.due===addDays(td,1)?'Tomorrow':nice(t.due);
+  return `<li class="task${t.done?' done':''}"><button class="chk" data-done="${esc(t.id)}" aria-label="${t.done?'Mark not done':'Mark done'}"></button>
+  <button class="tbody" data-edit="${esc(t.id)}"><span class="ttl">${esc(t.title)}</span><span class="meta">${whoTag(t.who)}
+  ${t.client?`<span>${esc(t.client)}</span>`:''}${dueTxt?`<span class="due${late?' late':''}">${late?'Overdue · ':''}${esc(dueTxt)}</span>`:''}${t.repeat&&REP[t.repeat]?`<span>↻ ${esc(REP[t.repeat])}</span>`:''}</span></button>
+  <button class="x" data-del="tasks:${esc(t.id)}" aria-label="Delete task">×</button></li>`}
+function renderTasks(){
+  const td=today(),wk=addDays(td,7);
+  let list=visible(S.tasks).filter(t=>!S.client||t.client===S.client);
+  const open=list.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(a.created||0)-(b.created||0));
+  const G=[['Overdue',t=>t.due&&t.due<td,'late'],['Today',t=>t.due===td],['Next 7 days',t=>t.due>td&&t.due<=wk],['Later',t=>t.due>wk],['No date',t=>!t.due]];
+  let h=G.map(([n,f,c])=>{const g=open.filter(f);return g.length?`<div class="grp"><h3 class="${c||''}">${n}<span>${g.length}</span></h3><ul>${g.map(taskRow).join('')}</ul></div>`:''}).join('');
+  const done=list.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));
+  if(S.showDone&&done.length)h+=`<div class="grp"><h3>Done<span>${done.length}</span></h3><ul>${done.map(taskRow).join('')}</ul></div>`;
+  $('tasks').innerHTML=h||`<p class="empty">${S.tasks.length?'All clear here. Mila, Koa and Zoe approve.':'No tasks yet. Add the first one above.'}</p>`;
+  $('doneT').textContent=S.showDone?'Hide done':`Show done${done.length?' ('+done.length+')':''}`;
+  $('cnt').textContent=visible(S.tasks).filter(t=>!t.done).length||''}
+
+/* ---------- render: calendar ---------- */
+function itemsOn(d){
+  return{ev:[...visible(S.events).filter(e=>onDay(e,d)),...gItems(d)].sort(byTime),
+    tk:visible(S.tasks).filter(t=>t.due===d&&!t.done)}}
+function renderCal(){
+  const m=S.month,td=today();
+  $('mName').textContent=m.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const start=new Date(m);start.setDate(1-m.getDay());
+  let h='';for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=ymd(d);
+    if(i===35&&d.getMonth()!==m.getMonth())break;
+    const{ev,tk}=itemsOn(k);
+    const offs=ev.filter(isOff);
+    const all=[...ev.map(e=>isOff(e)?`<span class="ev off c-${okWho(e.who)}">${esc(offLabel(e))}</span>`:`<span class="ev${e.kind==='Time block'?' blk':''}${e.g?' gc':''} c-${okWho(e.who)}">${e.time?esc(tmS(e.time))+' ':''}${esc(e.title)}</span>`),
+      ...tk.map(t=>`<span class="ev task-ev c-${okWho(t.who)}">${esc(t.title)}</span>`)];
+    const dots=[...ev,...tk].slice(0,4).map(x=>`<i class="c-${okWho(x.who)}"></i>`).join('');
+    h+=`<button class="day${d.getMonth()!==m.getMonth()?' out':''}${k===td?' tod':''}${k===S.sel?' sel':''}${offs.length?' offd':''}"${offStyle(offs)} data-day="${k}" aria-label="${nice(k)}, ${all.length} items">
+      <span class="n">${d.getDate()}</span>${all.slice(0,3).join('')}${all.length>3?`<span class="more">+${all.length-3} more</span>`:''}<span class="dots">${dots}</span></button>`}
+  $('cal').innerHTML=h;
+  $('aDay').textContent=S.sel===td?'Today · '+nice(S.sel):nice(S.sel);
+  const{ev,tk}=itemsOn(S.sel);
+  $('aList').innerHTML=[...ev.map(e=>e.g?`<li><span class="tm" style="color:var(--mute)">${esc(tRange(e,true))}</span><span>${esc(e.title)}<span class="meta"><span>Your Google Calendar</span></span></span><span></span></li>`:`<li><span class="tm c-${okWho(e.who)}">${esc(tRange(e,true))}</span><span>${esc(isOff(e)?offLabel(e):e.title)}${isOff(e)&&lastDay(e)!==e.date?`<small style="display:block;color:var(--mute);font-size:13px">${esc(nice(e.date)+' – '+nice(lastDay(e)))}</small>`:''}<span class="meta">${whoTag(e.who)}${e.kind?`<span>${esc(e.kind)}</span>`:''}${e.client?`<span>${esc(e.client)}</span>`:''}</span></span><button class="x" data-del="events:${esc(e.id)}" aria-label="Delete event">×</button></li>`),
+    ...tk.map(t=>`<li><span class="tm c-${okWho(t.who)}">Task due</span><span>${esc(t.title)}<span class="meta">${whoTag(t.who)}${t.client?`<span>${esc(t.client)}</span>`:''}</span></span><button class="x" data-done="${esc(t.id)}" aria-label="Mark task done">✓</button></li>`)].join('')
+    ||'<li style="display:block;color:var(--mute)">Nothing scheduled.</li>';
+  if(document.activeElement!==$('eD'))$('eD').value=S.sel;if(G.on)loadG()}
+
+/* ---------- render: clients ---------- */
+const linkHtml=s=>String(s||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>/^https:\/\//i.test(l)?`<a href="${esc(l)}" target="_blank" rel="noopener">${esc(l.replace(/^https:\/\/(www\.)?/i,'').replace(/\/$/,''))}</a>`:esc(l)).join('<br>');
+function renderClients(){
+  const td=today();
+  let list=S.clients.filter(c=>S.showPast||c.status!=='Past').filter(c=>S.who==='All'||!c.lead||c.lead===S.who||c.lead==='Both');
+  const order=s=>STATUS.indexOf(s)<0?9:STATUS.indexOf(s);
+  list.sort((a,b)=>order(a.status)-order(b.status)||String(a.name).localeCompare(String(b.name)));
+  $('clients').innerHTML=list.map(c=>{
+    const open=S.tasks.filter(t=>!t.done&&t.client===c.name).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));
+    const nextEv=S.events.filter(e=>e.client===c.name&&e.date>=td).sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''))[0];
+    const st=STATUS.includes(c.status)?c.status:'Active';
+    const row=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:'';
+    return `<article class="card cc${st==='Past'?' past':''}"><h3>${esc(c.name)}</h3>
+      <div class="tags"><span class="tag st-${st}">${st}</span>${c.lead?whoTag(c.lead):'<span class="tag w-none">Unassigned</span>'}${c.pkg?`<span class="tag w-none">${esc(c.pkg)}</span>`:''}</div>
+      <dl>${row('Contact',esc(c.contact))}${row('Email',esc(c.email))}${row('Phone',esc(c.phone))}${row('Platforms',esc(c.platforms))}${row('Rhythm',esc(c.rhythm))}${row('Links',linkHtml(c.links))}${row('Notes',esc(c.notes))}
+      ${nextEv?row('Next up',esc(nice(nextEv.date)+' · '+nextEv.title)):''}</dl>
+      <div class="open"><b>${open.length} open task${open.length===1?'':'s'}</b>${open.length?`<ul>${open.slice(0,4).map(t=>`<li><span>${esc(t.title)}</span><span>${t.due?esc(nice(t.due)):''}</span></li>`).join('')}</ul>`:''}</div>
+      <div class="acts"><button class="btn sm" data-cedit="${esc(c.id)}">Edit</button><button class="btn sm" data-ctask="${esc(c.name)}">+ Task</button>${open.length?`<button class="btn sm" data-cview="${esc(c.name)}">See tasks</button>`:''}</div></article>`}).join('')
+    ||`<p class="empty" style="grid-column:1/-1">${S.clients.length?'No clients match this filter.':'No clients yet. Tap “Add client” to start your board.'}</p>`;
+  $('pastT').textContent=S.showPast?'Hide past':'Show past'}
+function openClient(c){S.cEdit=c?c.id:null;$('cTitle').textContent=c?'Edit client':'New client';
+  for(const f of ['name','status','lead','pkg','contact','email','phone','platforms','rhythm','links','notes'])$('c_'+f).value=c?.[f]||(f==='status'?'Active':'');
+  $('cDel').hidden=!c;$('ov').hidden=false;$('c_name').focus()}
+const closeClient=()=>{$('ov').hidden=true;S.cEdit=null};
+
+/* ---------- render: notes ---------- */
+function renderNotes(){
+  const n=visible(S.notes).sort((a,b)=>(b.created||0)-(a.created||0));
+  $('notes').innerHTML=n.map(x=>`<div class="note c-${okWho(x.who)}"><p>${esc(x.text)}</p><footer><span>${esc(wLabel(x.who))} · ${x.created?new Date(x.created).toLocaleDateString(undefined,{month:'short',day:'numeric'}):''}</span><button class="x" data-del="notes:${esc(x.id)}" aria-label="Delete note">×</button></footer></div>`).join('')
+    ||'<p class="empty" style="grid-column:1/-1">No notes yet. Pin ideas, links or client feedback here.</p>'}
+
+/* ---------- render: handoffs ---------- */
+const stamp=ts=>{if(!ts)return '';const d=new Date(ts),t=d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+  const k=ymd(d),td=today();return (k===td?'Today':k===addDays(td,-1)?'Yesterday':d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}))+' · '+t};
+function renderHandoffs(){
+  const hs=[...S.handoffs].sort((a,b)=>(b.created||0)-(a.created||0));
+  const latest=['Shanda','Summer'].map(w=>hs.find(h=>h.who===w)).filter(Boolean).sort((a,b)=>(b.created||0)-(a.created||0));
+  const older=hs.filter(h=>!latest.includes(h)).slice(0,12);
+  const card=h=>`<div class="ho c-${okWho(h.who)}"><span class="hm"><b>${esc(okWho(h.who))}</b> · ${esc(stamp(h.created))}</span><p>${esc(h.text)}</p><button class="x" data-del="handoffs:${esc(h.id)}" aria-label="Delete handoff">×</button></div>`;
+  $('hoList').innerHTML=latest.length?latest.map(card).join('')+(older.length?`<details><summary>Earlier handoffs (${older.length})</summary>${older.map(card).join('')}</details>`:''):'<p class="free">No handoffs yet.</p>'}
+
+/* ---------- render: ideas ---------- */
+function renderIdeas(){
+  let list=S.ideas.filter(i=>(S.showUsed||!i.used)&&(!S.iClient||i.client===S.iClient)&&(!S.iSeason||i.season===S.iSeason||i.season==='Anytime'));
+  list.sort((a,b)=>(a.used?1:0)-(b.used?1:0)||(b.created||0)-(a.created||0));
+  $('ideas').innerHTML=list.map(i=>`<div class="idea${i.used?' used':''}"><div class="meta">${i.format?`<span class="tag w-none">${esc(i.format)}</span>`:''}${i.season&&i.season!=='Anytime'?`<span class="tag st-Onboarding">${esc(i.season)}</span>`:''}${i.client?`<span>${esc(i.client)}</span>`:''}</div>
+    <p>${esc(i.text)}</p><footer><span>${i.who?esc(wLabel(i.who)):''}</span><span class="seg"><button class="btn sm" data-used="${esc(i.id)}">${i.used?'Unmark':'Mark used'}</button><button class="x" data-del="ideas:${esc(i.id)}" aria-label="Delete idea">×</button></span></footer></div>`).join('')
+    ||`<p class="empty" style="grid-column:1/-1">${S.ideas.length?'No ideas match these filters.':'Your idea bank is empty. Jot one down or ask Claude for a few.'}</p>`;
+  $('usedT').textContent=S.showUsed?'Hide used':'Show used'}
+
+/* ---------- render: wins ---------- */
+function renderWins(){
+  const list=S.wins.filter(w=>!S.wClient||w.client===S.wClient).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(b.created||0)-(a.created||0));
+  const yr=String(new Date().getFullYear());
+  $('winCount').textContent=S.wins.length?`${S.wins.filter(w=>String(w.date||'').startsWith(yr)).length} wins logged in ${yr}`:'';
+  $('wins').innerHTML=list.map(w=>{const k=WINK.includes(w.kind)?w.kind:'Result';
+    return `<article class="card win"><div class="tags"><span class="tag ${k==='Client feedback'?'st-Proposal':k==='Milestone'?'st-Onboarding':'st-Active'}">${esc(k)}</span>${w.client?`<span class="tag w-none">${esc(w.client)}</span>`:''}</div>
+    <h3>${esc(w.headline)}</h3>${w.details?(k==='Client feedback'?`<blockquote>${esc(w.details)}</blockquote>`:`<p>${esc(w.details)}</p>`):''}
+    <footer><span>${w.date?esc(nice(w.date)):''}${w.who?' · '+esc(wLabel(w.who)):''}</span><span class="seg"><button class="btn sm" data-copywin="${esc(w.id)}">Copy</button><button class="x" data-del="wins:${esc(w.id)}" aria-label="Delete win">×</button></span></footer></article>`}).join('')
+    ||`<p class="empty" style="grid-column:1/-1">${S.wins.length?'No wins for this client yet.':'No wins yet. Log results and kind words as they happen.'}</p>`}
+
+function render(){fillClientSelects();renderWho();renderHandoffs();renderWeek();renderTasks();renderCal();renderClients();renderIdeas();renderWins();renderNotes()}
+
+/* ---------- routing ---------- */
+const VIEWS=['week','todo','calendar','clients','ideas','wins','notes','ask'];
+function route(){let v=(location.hash||'#week').slice(1);if(!VIEWS.includes(v))v='week';
+  for(const k of VIEWS){$('v-'+k).hidden=k!==v;$('n-'+k).classList.toggle('on',k===v)}}
+addEventListener('hashchange',route);route();
+
+/* ---------- events ---------- */
+$('who').onclick=e=>{const b=e.target.closest('[data-w]');if(b){S.who=b.dataset.w;render()}};
+$('cF').onchange=e=>{S.client=e.target.value;renderTasks()};
+$('doneT').onclick=()=>{S.showDone=!S.showDone;renderTasks()};
+$('pastT').onclick=()=>{S.showPast=!S.showPast;renderClients()};
+$('addC').onclick=()=>openClient(null);
+$('cCancel').onclick=closeClient;
+$('ov').onclick=e=>{if(e.target===$('ov'))closeClient()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeClient()});
+$('cDel').onclick=()=>{if(S.cEdit){remove('clients',S.cEdit);closeClient()}};
+$('fC').onsubmit=e=>{e.preventDefault();const obj={};
+  for(const f of ['name','status','lead','pkg','contact','email','phone','platforms','rhythm','links','notes'])obj[f]=$('c_'+f).value.trim();
+  if(!obj.name)return;
+  if(S.cEdit){const old=S.clients.find(c=>c.id===S.cEdit);patch('clients',S.cEdit,obj);
+    if(old&&old.name!==obj.name){for(const t of S.tasks.filter(t=>t.client===old.name))patch('tasks',t.id,{client:obj.name});
+      for(const ev of S.events.filter(x=>x.client===old.name))patch('events',ev.id,{client:obj.name})}}
+  else save('clients',uid(),{...obj,created:Date.now()});
+  closeClient()};
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-done]');if(d){toggleTask(d.dataset.done);return}
+  const x=e.target.closest('[data-del]');if(x){const i=x.dataset.del.indexOf(':');remove(x.dataset.del.slice(0,i),x.dataset.del.slice(i+1));return}
+  const ce=e.target.closest('[data-cedit]');if(ce){openClient(S.clients.find(c=>c.id===ce.dataset.cedit));return}
+  const ct=e.target.closest('[data-ctask]');if(ct){location.hash='#todo';fillClientSelects();$('tC').value=ct.dataset.ctask;$('tT').focus();return}
+  const cv=e.target.closest('[data-cview]');if(cv){S.client=cv.dataset.cview;location.hash='#todo';$('cF').value=S.client;renderTasks();return}
+  const gd=e.target.closest('[data-goday]');if(gd){S.sel=gd.dataset.goday;const dd=parse(S.sel);S.month=new Date(dd.getFullYear(),dd.getMonth(),1);location.hash='#calendar';renderCal();return}
+  const ed=e.target.closest('[data-edit]');if(ed){const t=S.tasks.find(y=>y.id===ed.dataset.edit);if(!t)return;S.edit=t.id;
+    $('tT').value=t.title||'';$('tW').value=okWho(t.who);$('tC').value=t.client||'';$('tD').value=t.due||'';$('tR').value=REP[t.repeat]?t.repeat:'';
+    $('tBtn').textContent='Save';$('tT').focus();scrollTo({top:0,behavior:'smooth'});return}
+  const day=e.target.closest('[data-day]');if(day){S.sel=day.dataset.day;const dd=parse(S.sel);if(dd.getMonth()!==S.month.getMonth())S.month=new Date(dd.getFullYear(),dd.getMonth(),1);renderCal()}
+});
+$('fTask').onsubmit=e=>{e.preventDefault();const title=$('tT').value.trim();if(!title)return;
+  const repeat=$('tR').value;let due=$('tD').value;if(repeat&&!due)due=today();
+  const obj={title,who:$('tW').value,client:$('tC').value,due,repeat};rememberMe(obj.who);
+  if(S.edit){patch('tasks',S.edit,obj);S.edit=null;$('tBtn').textContent='Add'}
+  else save('tasks',uid(),{...obj,done:false,doneAt:0,created:Date.now()});
+  $('tT').value='';$('tD').value='';$('tR').value=''};
+$('tT').onkeydown=e=>{if(e.key==='Escape'&&S.edit){S.edit=null;$('tBtn').textContent='Add';$('tT').value=''}};
+function syncKind(){const k=$('eK').value,off=k==='Day off';$('eEw').hidden=!off;$('eTimes').hidden=off;$('eC').hidden=off;
+  $('eT').placeholder=off?'Note (optional), e.g. Thanksgiving':k==='Time block'?'What’s the block for? e.g. Cash Practice site build':'Add an event… e.g. Huckleberry shoot'}
+$('eK').onchange=syncKind;
+document.querySelector('.quick').onclick=e=>{const b=e.target.closest('[data-kind]');if(!b)return;$('eK').value=b.dataset.kind;syncKind();$('eT').focus()};
+$('fEv').onsubmit=e=>{e.preventDefault();const title=$('eT').value.trim(),kind=$('eK').value,off=kind==='Day off';
+  if(!$('eD').value||(!title&&!off)){if(!title&&!off)$('eT').focus();return}
+  const end=off&&$('eE').value>$('eD').value?$('eE').value:'';
+  if(!off&&$('eM2').value&&$('eM').value&&$('eM2').value<=$('eM').value){toast('End time needs to be after the start.');return}
+  const obj={title,date:$('eD').value,end,time:off?'':$('eM').value,endTime:off?'':$('eM2').value,who:$('eW').value,kind,client:off?'':$('eC').value,created:Date.now()};
+  rememberMe(obj.who);save('events',uid(),obj);S.sel=obj.date;const d=parse(obj.date);S.month=new Date(d.getFullYear(),d.getMonth(),1);
+  $('eT').value='';$('eM').value='';$('eM2').value='';$('eE').value='';renderCal()};
+$('fNote').onsubmit=e=>{e.preventDefault();const text=$('nT').value.trim();if(!text)return;rememberMe($('nW').value);
+  save('notes',uid(),{text,who:$('nW').value,created:Date.now()});$('nT').value=''};
+$('prev').onclick=()=>{S.month=new Date(S.month.getFullYear(),S.month.getMonth()-1,1);renderCal()};
+$('next').onclick=()=>{S.month=new Date(S.month.getFullYear(),S.month.getMonth()+1,1);renderCal()};
+$('goToday').onclick=()=>{const n=new Date();S.month=new Date(n.getFullYear(),n.getMonth(),1);S.sel=ymd(n);renderCal()};
+$('wPrev').onclick=()=>{S.wk=addDays(S.wk,-7);renderWeek()};
+$('wNext').onclick=()=>{S.wk=addDays(S.wk,7);renderWeek()};
+$('wNow').onclick=()=>{S.wk=weekStart(today());renderWeek()};
+
+/* ---------- pet assistant ---------- */
+const PETS={mila:'Mila',koa:'Koa',zoe:'Zoe'};
+const LINES={
+ mila:['Slay, queen. Obviously.','That caption? Iconic. We love a talented woman.','Hydrate, gorgeous. Divas don’t wilt.','Main character energy only today.','Send the invoice and charge your worth, babe.','CEO behavior. I’m taking notes.','Crown on. Notifications off.','You walked in and the to-do list got nervous.','Ring light? On. Confidence? Through the roof.','That client is lucky to have you. Remind them.','Boss moves only. Then a little self-care.','You’re the moment. Period.','Glow check: still glowing. Carry on.','Rest is productive, darling. Even queens nap.'],
+ koa:['I’m so proud of you! Can I sit on your lap now?','You’ve got this. I believe in you so much.','Break time? I volunteer as a pillow.','Every task you finish, I purr a little louder.','Don’t forget to stretch. And pet me. Mostly pet me.','You’re my favorite human. Don’t tell the others.','Deep breath. You’re doing amazing.','Can we cuddle after this calendar is done?','Hard day? I’m right here.','Look at you, crushing it!','I missed you. You were gone for like four minutes.','Sending you the softest headbutt.','Whatever happens today, you’re enough.','Is it nap o’clock? I’ll save you a warm spot.'],
+ zoe:['Walk? WALK?? Is it walk time?','You’re the best! Also… treat?','Belly rub break? I’m already on my back.','Great job!! *wags entire body*','Fresh air helps brainstorming. Just saying. WALK.','I love you more than squeaky toys. Almost.','Did someone say treat? No? I’ll wait right here.','You did a thing! I’m so happy I’m spinning!','Your ideas are as good as belly rubs.','Hi! Hi! Just checking in. Hi!','I don’t know what a hashtag is but you’re great at it!','One treat per finished task seems fair, right?','Leash is by the door. No pressure. (Pressure.)','Scratch behind my ears and I’ll cheer louder!']};
+const DONE={mila:['Done and done. That’s my girl boss.','Another one crossed off. Iconic behavior.','Flawless. Hair flip for you.'],
+ koa:['Yay! Celebration cuddle!','You did it! I’m purring so loud right now.','So proud of you! Group hug!'],
+ zoe:['YOU DID IT! Victory zoomies!','Task done = treat time? Please say yes!','Best human ever!! Belly rub to celebrate?']};
+const buddy=$('buddy'),bub=$('bub');
+let pet=null,bag=[],sayT,nextT;
+function pick(){if(!bag.length)bag=[...LINES[pet]].sort(()=>Math.random()-.5);return bag.pop()}
+function petSay(text){if(!pet)return;bub.innerHTML='<b></b><span></span>';bub.firstChild.textContent=PETS[pet];bub.lastChild.textContent=text||pick();
+  bub.classList.add('show');buddy.classList.remove('talk');void buddy.offsetWidth;buddy.classList.add('talk');
+  clearTimeout(sayT);sayT=setTimeout(()=>bub.classList.remove('show'),9000)}
+function schedule(first){clearTimeout(nextT);if(!pet)return;nextT=setTimeout(()=>{if(!document.hidden)petSay();schedule()},first?6000:(150+Math.random()*90)*1000)}
+function petDone(){if(pet){const a=DONE[pet];petSay(a[Math.floor(Math.random()*a.length)])}}
+function setPet(p,announce){pet=PETS[p]?p:null;bag=[];
+  for(const b of document.querySelectorAll('[data-pet]'))b.setAttribute('aria-pressed',String(b.dataset.pet===pet));
+  try{pet?localStorage.setItem('ehq-pet',pet):localStorage.removeItem('ehq-pet')}catch(e){}
+  buddy.hidden=!pet;bub.classList.remove('show');
+  if(!pet){clearTimeout(nextT);pushPresence();if(announce)toast('Your assistant is off for a nap.');return}
+  $('bImg').src='assets/hq/'+pet+'.png';$('buddyBtn').setAttribute('aria-label','Talk to '+PETS[pet]);
+  if(announce)petSay();schedule(!announce);pushPresence()}
+$('buddyBtn').onclick=()=>petSay();
+bub.onclick=()=>bub.classList.remove('show');
+$('pets').onclick=e=>{const b=e.target.closest('[data-pet]');if(b)setPet(b.dataset.pet===pet?null:b.dataset.pet,true)};
+/* ---------- identity + presence ---------- */
+let room=null,seen=new Set();
+function pushPresence(){if(room)try{room.presence({who:ME||'',pet:pet||''})}catch(e){}}
+$('signOut').onclick=async()=>{try{await sb.auth.signOut()}catch(e){}location.replace(location.pathname)};
+const GREET={mila:(w,p)=>`${w} just arrived. ${p?p+', darling, ':''}the squad is complete.`,koa:(w,p)=>`${w} is here! ${p?'Group cuddle with '+p+'?':'Group cuddle?'}`,zoe:(w,p)=>`${w} is HERE!! ${p?'Hi '+p+'! Wanna play?':'Hi hi hi!'}`};
+function renderOnline(list){
+  const arr=Array.isArray(list)?list:Object.values(list||{});
+  const others=[];for(const p of arr){if(!p||p.you||p.self||p.isYou||p.kind==='agent')continue;const st=p.state||p.presence||p.data||p;
+    const who=st&&(st.who==='Shanda'||st.who==='Summer')?st.who:null;if(!who||who===ME||others.some(o=>o.who===who))continue;
+    others.push({who,pet:PETS[st.pet]?st.pet:''})}
+  $('online').textContent=others.length?others.map(o=>o.who).join(' & ')+' is online':'';
+  $('visitors').classList.toggle('solo',!pet);
+  $('visitors').innerHTML=others.filter(o=>o.pet).map(o=>`<div class="visitor"><img src="assets/hq/${o.pet}.png" alt=""><span>${esc(o.who)}’s ${PETS[o.pet]}</span></div>`).join('');
+  for(const o of others)if(!seen.has(o.who)){seen.add(o.who);if(pet)petSay(GREET[pet](o.who,o.pet?PETS[o.pet]:''))}
+  for(const w of [...seen])if(!others.some(o=>o.who===w))seen.delete(w)}
+
+/* ---------- handoffs / ideas / wins forms ---------- */
+$('fHo').onsubmit=e=>{e.preventDefault();const text=$('hoT').value.trim();if(!text)return;
+  save('handoffs',uid(),{text,who:$('hoW').value,created:Date.now()});$('hoT').value='';if(pet)petSay(pet==='mila'?'Signed off like a true CEO. Go rest, gorgeous.':pet==='koa'?'Good work today. Come cuddle now?':'Done for the day?! WALK TIME!!')};
+$('fIdea').onsubmit=e=>{e.preventDefault();const text=$('iT').value.trim();if(!text)return;
+  save('ideas',uid(),{text,client:$('iC').value,season:$('iS').value,format:$('iF').value,who:$('iW').value,used:false,created:Date.now()});$('iT').value=''};
+$('iCF').onchange=e=>{S.iClient=e.target.value;renderIdeas()};$('iSF').onchange=e=>{S.iSeason=e.target.value;renderIdeas()};
+$('usedT').onclick=()=>{S.showUsed=!S.showUsed;renderIdeas()};
+$('fWin').onsubmit=e=>{e.preventDefault();const headline=$('wH').value.trim();if(!headline)return;
+  save('wins',uid(),{headline,details:$('wX').value.trim(),client:$('wC').value,kind:$('wK').value,date:$('wD').value||today(),who:$('wW').value,created:Date.now()});
+  $('wH').value='';$('wX').value='';if(pet)petSay(pet==='mila'?'A win? Obviously. Frame it.':pet==='koa'?'I knew you could do it! So proud!':'A WIN!! Treats for everyone!')};
+$('wCF').onchange=e=>{S.wClient=e.target.value;renderWins()};
+document.addEventListener('click',async e=>{
+  const u=e.target.closest('[data-used]');if(u){const i=S.ideas.find(x=>x.id===u.dataset.used);if(i)patch('ideas',i.id,{used:!i.used});return}
+  const c=e.target.closest('[data-copywin]');if(c){const w=S.wins.find(x=>x.id===c.dataset.copywin);if(!w)return;
+    const txt=[w.headline,w.details,[w.client,w.date?nice(w.date):''].filter(Boolean).join(' · ')].filter(Boolean).join('\n');
+    try{await navigator.clipboard.writeText(txt);toast('Copied!')}catch(x){toast('Couldn’t copy. Select the text instead.')}}});
+
+/* ---------- Google Calendar ---------- */
+let mcp=null;const GCAL='Google Calendar';const G={on:false,ev:[],key:'',busy:false};
+try{G.on=localStorage.getItem('ehq-gcal')==='1'}catch(e){}
+function gItems(k){return G.on&&(S.who==='All'||S.who===ME)?G.ev.filter(e=>onDay(e,k)):[]}
+const toKey=s=>{if(/^\d{4}-\d{2}-\d{2}$/.test(s))return{d:s,t:''};const d=new Date(s);if(isNaN(d))return null;return{d:ymd(d),t:pad(d.getHours())+':'+pad(d.getMinutes())}};
+function findEvents(x,depth){depth=depth||0;if(depth>6||x==null)return[];
+  if(typeof x==='string'){const t=x.trim();if(t[0]==='{'||t[0]==='['){try{return findEvents(JSON.parse(t),depth+1)}catch(e){}}return[]}
+  if(Array.isArray(x)){if(x.some(o=>o&&typeof o==='object'&&(o.start||o.start_time||o.startTime)))return x;for(const v of x){const r=findEvents(v,depth+1);if(r.length)return r}return[]}
+  if(typeof x==='object'){if(typeof x.text==='string'){const r=findEvents(x.text,depth+1);if(r.length)return r}for(const v of Object.values(x)){const r=findEvents(v,depth+1);if(r.length)return r}}return[]}
+function normG(o){if(!o||o.status==='cancelled')return null;const st=o.start||o.start_time||o.startTime,en=o.end||o.end_time||o.endTime;
+  const sv=st&&typeof st==='object'?(st.dateTime||st.date_time||st.date):st,ev=en&&typeof en==='object'?(en.dateTime||en.date_time||en.date):en;
+  const a=sv&&toKey(String(sv));if(!a)return null;const b=ev&&toKey(String(ev));
+  let end='';if(b&&b.d>a.d)end=(!a.t&&!b.t)?addDays(b.d,-1):b.d;
+  return{title:String(o.summary||o.title||o.name||'Busy').slice(0,140),date:a.d,end:end>a.d?end:'',time:a.t,endTime:b&&b.d===a.d?b.t:'',who:'',kind:'Google',g:true}}
+async function gInput(lo,hi){let props={};
+  try{const d=await mcp.describeTool(GCAL,'list_events');const sc=d&&(d.inputSchema||d.input_schema||d.schema||d);props=(sc&&sc.properties)||{}}catch(e){}
+  const keys=Object.keys(props),pk=c=>c.find(k=>keys.includes(k));
+  const kMin=pk(['timeMin','time_min','startTime','start_time','start','from','after','minTime','start_date','startDate'])||'timeMin';
+  const kMax=pk(['timeMax','time_max','endTime','end_time','end','to','before','maxTime','end_date','endDate'])||'timeMax';
+  const val=(k,d)=>/date/i.test(k)&&!/time/i.test(k)?d:parse(d).toISOString();
+  const inp={[kMin]:val(kMin,lo),[kMax]:val(kMax,hi)};
+  const kCal=pk(['calendarId','calendar_id']);if(kCal)inp[kCal]='primary';
+  const kN=pk(['maxResults','max_results','limit']);if(kN)inp[kN]=250;
+  const kS=pk(['singleEvents','single_events']);if(kS)inp[kS]=true;
+  return inp}
+function updG(){$('gBtn').textContent=G.busy?'Loading Google Calendar…':G.on?'Hide my Google Calendar':'Show my Google Calendar';$('gNote').hidden=!G.on}
+async function loadG(){if(!mcp||!G.on||G.busy)return;
+  const m=S.month,lo=[ymd(new Date(m.getFullYear(),m.getMonth(),-7)),S.wk].sort()[0],hi=[ymd(new Date(m.getFullYear(),m.getMonth()+1,8)),addDays(S.wk,8)].sort()[1];
+  const key=lo+hi;if(key===G.key)return;G.key=key;G.busy=true;updG();
+  try{const inp=await gInput(lo,hi);const r=await mcp.callTool(GCAL,'list_events',inp);G.ev=findEvents(r&&(r.payload!==undefined?r.payload:r)).map(normG).filter(Boolean)}
+  catch(e){G.ev=[];const c=e&&e.code||'';toast(/connect|not_granted|auth/i.test(c)?'Connect Google Calendar in your Claude settings, then try again.':'Couldn’t load your Google Calendar.')}
+  G.busy=false;updG();renderCal();renderWeek()}
+$('gBtn').onclick=()=>{G.on=!G.on;try{localStorage.setItem('ehq-gcal',G.on?'1':'0')}catch(e){}if(G.on){G.key='';loadG()}updG();renderCal();renderWeek()};
+
+/* ---------- Ask Claude ---------- */
+let sample=null,capText='';
+const ctx=()=>`Today is ${nice(today())} (${today()}). Team: Shanda (Folsom, CA, Pacific time) and Summer (Asheville, NC, Eastern time) run Evermore Media, a two-person social media marketing studio (content creation, scheduling, SEO captions, newsletters, analytics, paid Meta ads). Clients and who leads each: ${S.clients.filter(c=>c.status!=='Past').map(c=>c.name+' ('+(c.lead||'unassigned')+')').join('; ')||clientNames().join(', ')}.`;
+const aiErr=e=>{const c=e&&e.code;return c==='not_granted'?'Claude access wasn’t allowed for this page.':c==='rate_limited'?'Claude is busy. Try again in a minute.':'Something went wrong. Try again.'};
+function busy(btn,on,label){btn.disabled=on;if(on){btn.dataset.l=btn.textContent;btn.textContent=label||'Thinking…'}else if(btn.dataset.l)btn.textContent=btn.dataset.l}
+$('askModes').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;for(const x of $('askModes').children)x.classList.toggle('on',x===b);
+  for(const m of ['email','plan','cap'])$('m-'+m).hidden=m!==b.dataset.mode};
+let found=[];
+$('aEgo').onclick=async()=>{const text=$('aE').value.trim();if(!text||!sample)return;busy($('aEgo'),true,'Reading…');$('aEout').innerHTML='';
+  try{const names=clientNames();
+    const v=await sample.json(`${ctx()}\n\nRead the client message below and pull out the concrete action items for the team. Return only JSON: {"tasks":[{"title":"short imperative task, under 90 characters","who":"Shanda" | "Summer" | "Both","client":"one of: ${names.join(' | ')}, or empty string","due":"YYYY-MM-DD or empty string"}]}. Assign "who" from the client's lead (shared clients = "Both"). Turn relative dates like "Friday" or "next week" into real dates based on today. Leave due empty if there is no deadline. At most 10 tasks.\n\n<message>\n${text}\n</message>`,{modelTier:'default'});
+    const arr=Array.isArray(v)?v:(v&&v.tasks)||[];
+    found=arr.slice(0,10).map(t=>({title:String(t&&t.title||'').slice(0,200),who:okWho(t&&t.who),client:names.includes(t&&t.client)?t.client:'',due:/^\d{4}-\d{2}-\d{2}$/.test(t&&t.due)?t.due:''})).filter(t=>t.title);
+    if(!found.length){$('aEout').innerHTML='<p class="free">No clear tasks found in that message.</p>';return}
+    $('aEout').innerHTML=`<div class="ai"><h3>Found ${found.length} task${found.length===1?'':'s'}. Edit anything, then add.</h3>${found.map((t,i)=>`<div class="trow"><input type="checkbox" checked data-fi="${i}" aria-label="Include task"><input data-ft="${i}" value="${esc(t.title)}" aria-label="Task"><select data-fw="${i}" aria-label="Who">${opts(WHO)}</select><select data-fc="${i}" aria-label="Client">${opts(names,'Client…')}</select><input type="date" data-fd="${i}" value="${esc(t.due)}" aria-label="Due"></div>`).join('')}<div><button class="btn pri" id="aEadd" type="button">Add selected to To-do</button></div></div>`;
+    found.forEach((t,i)=>{document.querySelector(`[data-fw="${i}"]`).value=t.who;document.querySelector(`[data-fc="${i}"]`).value=t.client});
+    $('aEadd').onclick=()=>{let n=0;found.forEach((t,i)=>{if(!document.querySelector(`[data-fi="${i}"]`).checked)return;const title=document.querySelector(`[data-ft="${i}"]`).value.trim();if(!title)return;
+      save('tasks',uid(),{title,who:document.querySelector(`[data-fw="${i}"]`).value,client:document.querySelector(`[data-fc="${i}"]`).value,due:document.querySelector(`[data-fd="${i}"]`).value,repeat:'',done:false,doneAt:0,created:Date.now()+i});n++});
+      $('aEout').innerHTML='';$('aE').value='';toast(`Added ${n} task${n===1?'':'s'} to To-do.`)}}
+  catch(e){$('aEout').innerHTML=`<p class="free">${esc(aiErr(e))}</p>`}
+  finally{busy($('aEgo'),false)}};
+$('aPgo').onclick=async()=>{if(!sample)return;const who=$('aPW').value,ws=weekStart(today()),we=addDays(ws,6),td=today();busy($('aPgo'),true,'Planning…');
+  const mine=x=>x.who===who||x.who==='Both';
+  const tasks=S.tasks.filter(t=>!t.done&&mine(t)&&(!t.due||t.due<=we)).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).slice(0,25)
+    .map(t=>`- ${t.title}${t.client?' ['+t.client+']':''}${t.due?(t.due<td?' (OVERDUE, was due '+t.due+')':' (due '+t.due+')'):' (no date)'}`).join('\n')||'- none';
+  const evs=[...S.events.filter(e=>mine(e)&&lastDay(e)>=ws&&e.date<=we),...(who===ME?G.ev.filter(e=>lastDay(e)>=ws&&e.date<=we):[])].sort((a,b)=>a.date.localeCompare(b.date)||(a.time||'').localeCompare(b.time||''))
+    .map(e=>`- ${e.date}${lastDay(e)!==e.date?' to '+lastDay(e):''}: ${isOff(e)?'DAY OFF':(e.kind||'Event')+' '+(e.time?tRange(e,true)+' ':'')+'"'+e.title+'"'}`).join('\n')||'- none';
+  const out=$('aPout');out.className='out load';out.textContent='Thinking…';
+  try{const r=await sample(`${ctx()}\n\nMake a realistic plan for ${who}'s work week ${ws} to ${we} (${who} works in ${who==='Shanda'?'Pacific':'Eastern'} time). Prioritize overdue items and deadlines, don't schedule anything on days off, work around existing meetings and time blocks, and suggest focus blocks. Keep it skimmable: plain text, no markdown symbols, a short line per item, grouped by day like "Mon Nov 30". Skip days that are already past (today is ${td}). End with one short encouraging line.\n\nOPEN TASKS:\n${tasks}\n\nCALENDAR THIS WEEK:\n${evs}`,{modelTier:'default',onText:({text})=>{out.className='out';out.textContent=text}});
+    out.className='out';out.textContent=r.text}
+  catch(e){out.className='out';out.textContent=e&&e.text?e.text:aiErr(e)}
+  finally{busy($('aPgo'),false)}};
+$('aCgo').onclick=async()=>{if(!sample)return;const client=$('aCC').value,topic=$('aCT').value.trim(),plat=$('aCP').value;if(!topic){$('aCT').focus();return}
+  const c=S.clients.find(x=>x.name===client);busy($('aCgo'),true,'Writing…');$('aCsave').hidden=true;
+  const out=$('aCout');out.className='out load';out.textContent='Thinking…';
+  try{const r=await sample(`${ctx()}\n\nWrite ${plat} content for ${client||'a client'}${c?` (platforms: ${c.platforms||'n/a'}; notes: ${c.notes||'n/a'})`:''}. Topic: ${topic}.\nGive: 5 scroll-stopping hooks (one line each), then 2 full captions in the brand's voice with natural SEO keywords worked in and a clear call to action, then 8-12 relevant hashtags (local where it fits). Plain text, no markdown symbols, label each section in caps.`,{modelTier:'default',onText:({text})=>{out.className='out';out.textContent=text}});
+    out.className='out';out.textContent=r.text;capText=r.text;$('aCsave').hidden=false}
+  catch(e){out.className='out';out.textContent=e&&e.text?e.text:aiErr(e)}
+  finally{busy($('aCgo'),false)}};
+$('aCsave').onclick=()=>{if(!capText)return;const p=$('aCP').value;
+  save('ideas',uid(),{text:($('aCT').value.trim()?$('aCT').value.trim()+'\n\n':'')+capText,client:$('aCC').value,season:'Anytime',format:FORMATS.includes(p)?p:'Post',who:ME||'Both',used:false,created:Date.now()});$('aCsave').hidden=true;toast('Saved to your Idea bank.')};
+let sugg=[];
+$('iAI').onclick=async()=>{if(!sample)return;busy($('iAI'),true,'Brainstorming…');
+  const client=S.iClient,season=S.iSeason,c=S.clients.find(x=>x.name===client);
+  const have=S.ideas.filter(i=>!client||i.client===client).slice(0,15).map(i=>'- '+i.text.slice(0,120)).join('\n');
+  try{const v=await sample.json(`${ctx()}\n\nBrainstorm 5 fresh social content ideas${client?' for '+client+(c?` (platforms: ${c.platforms||'n/a'}; notes: ${c.notes||'n/a'})`:''):' for the studio’s clients'}${season?', themed for '+season:''}. Make them specific and doable, not generic. Avoid repeating these existing ideas:\n${have||'- none'}\nReturn only JSON: {"ideas":[{"text":"one or two sentences","format":"one of: ${FORMATS.join(' | ')}"}]}`,{modelTier:'default'});
+    const arr=Array.isArray(v)?v:(v&&v.ideas)||[];sugg=arr.slice(0,5).map(i=>({text:String(i&&i.text||'').slice(0,600),format:FORMATS.includes(i&&i.format)?i.format:'Post'})).filter(i=>i.text);
+    $('aiIdeas').innerHTML=sugg.length?`<div class="ai"><h3>Ideas from Claude${client?' · '+esc(client):''}${season?' · '+esc(season):''}</h3><ul>${sugg.map((i,n)=>`<li><span><span class="tag w-none">${esc(i.format)}</span> ${esc(i.text)}</span><button class="btn sm" data-sugg="${n}">Save</button></li>`).join('')}</ul></div>`:'';
+  }catch(e){$('aiIdeas').innerHTML=`<p class="free">${esc(aiErr(e))}</p>`}
+  finally{busy($('iAI'),false)}};
+$('aiIdeas').onclick=e=>{const b=e.target.closest('[data-sugg]');if(!b)return;const i=sugg[+b.dataset.sugg];if(!i)return;
+  save('ideas',uid(),{text:i.text,client:S.iClient,season:S.iSeason||'Anytime',format:i.format,who:ME||'Both',used:false,created:Date.now()});b.disabled=true;b.textContent='Saved'};
+
+try{setPet(localStorage.getItem('ehq-pet'),false)}catch(e){}
+updG();
+render();
+
+/* ---------- connect: Supabase login + live data ---------- */
+const CFG=window.HQ_CONFIG||{};
+const MEMBERS=Object.fromEntries(Object.entries(CFG.members||{}).map(([k,v])=>[k.toLowerCase(),v]));
+const COLS=['tasks','events','notes','clients','handoffs','ideas','wins'];
+let sb=null,started=false,rT=0;
+const later=()=>{if(!rT)rT=requestAnimationFrame(()=>{rT=0;render()})};
+function applyRow(col,id,data){if(!S[col]||!data)return;const i=S[col].findIndex(x=>x.id===id);const row={...data,id};if(i<0)S[col].push(row);else S[col][i]=row;later()}
+function dropRow(col,id){if(!S[col])return;S[col]=S[col].filter(x=>x.id!==id);later()}
+function sbDoc(path){const i=path.indexOf('/'),col=path.slice(0,i),id=path.slice(i+1);
+  const put=async data=>{const{error}=await sb.from('hub_items').upsert({col,id,data,updated_by:ME||null});if(error)throw error;applyRow(col,id,data)};
+  return{set:put,
+    update:async obj=>{const cur=S[col].find(x=>x.id===id)||{};const{id:_,...rest}=cur;await put({...rest,...obj})},
+    delete:async()=>{const{error}=await sb.from('hub_items').delete().match({col,id});if(error)throw error;dropRow(col,id)}}}
+function gateMsg(t,err){const m=$('gMsg');m.textContent=t;m.classList.toggle('err',!!err)}
+function lock(){started=false;document.body.classList.add('locked')}
+
+async function askApi(prompt){const{data:{session}}=await sb.auth.getSession();
+  const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+(session&&session.access_token)},body:JSON.stringify({prompt})});
+  if(r.status===429)throw{code:'rate_limited'};if(r.status===401||r.status===403)throw{code:'not_granted'};if(!r.ok)throw{code:'error'};
+  const j=await r.json();return String(j.text||'')}
+function makeSample(){const f=async(prompt,opts)=>{const text=await askApi(prompt);if(opts&&opts.onText)opts.onText({text});return{text,truncated:false}};
+  f.json=async prompt=>{const t=await askApi(prompt+'\n\nRespond with only the JSON, no other text.');const m=t.match(/[\[{][\s\S]*[\]}]/);if(!m)throw{code:'error'};return JSON.parse(m[0])};return f}
+
+async function start(session){
+  const email=String(session.user.email||'').toLowerCase(),name=MEMBERS[email];
+  if(!name){gateMsg('This sign-in is only for the Evermore team.',true);await sb.auth.signOut();return}
+  if(started)return;started=true;
+  ME=name;applyMe();$('meName').textContent='Signed in as '+name;
+  document.body.classList.remove('locked');
+  const sync=$('sync');sync.textContent='Loading…';sync.className='pill';
+  // load everything (pages of 1000)
+  try{const all=[];for(let from=0;;from+=1000){const{data,error}=await sb.from('hub_items').select('col,id,data').range(from,from+999);if(error)throw error;all.push(...data);if(data.length<1000)break}
+    for(const c of COLS)S[c]=[];for(const r of all)if(S[r.col])S[r.col].push({...r.data,id:r.id});
+    db={doc:sbDoc};sync.textContent='Live · synced';sync.className='pill live';render()}
+  catch(e){sync.textContent='Couldn’t load. Reload to retry';toast('Couldn’t load your hub data.');return}
+  // live updates
+  sb.channel('hub-items').on('postgres_changes',{event:'*',schema:'public',table:'hub_items'},p=>{
+    if(p.eventType==='DELETE'){const o=p.old||{};if(o.col&&o.id)dropRow(o.col,o.id)}else{const n=p.new||{};if(n.col)applyRow(n.col,n.id,n.data)}
+  }).subscribe(st=>{if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'){sync.textContent='Live updates paused. Reload to reconnect';sync.className='pill'}});
+  // who's online
+  const uidv=session.user.id,ch=sb.channel('hq-presence',{config:{presence:{key:uidv}}});
+  ch.on('presence',{event:'sync'},()=>{const st=ch.presenceState();renderOnline(Object.values(st).flat().map(p=>({state:p,you:p.uid===uidv})))})
+    .subscribe(s=>{if(s==='SUBSCRIBED'){room={presence:x=>ch.track({...x,uid:uidv})};pushPresence()}});
+  // Ask Claude (needs /api/ask on Vercel)
+  try{const r=await fetch('/api/ask',{method:'GET'});const j=r.ok?await r.json():null;if(j&&j.ok&&j.configured)sample=makeSample()}catch(e){}
+  $('iAI').hidden=!sample;$('askOff').hidden=!!sample;for(const id of ['aEgo','aPgo','aCgo'])$(id).disabled=!sample;
+}
+
+(async()=>{
+  if(!window.supabase||!CFG.supabaseUrl||!CFG.supabaseAnonKey||/YOUR_/.test(CFG.supabaseUrl+CFG.supabaseAnonKey)){
+    gateMsg('Almost ready: add your Supabase keys to assets/hq/config.js (see HQ-SETUP.md).',true);$('gBtnGo').disabled=true;return}
+  sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+  $('fGate').onsubmit=async e=>{e.preventDefault();const email=$('gEmail').value.trim().toLowerCase();
+    if(!MEMBERS[email]){gateMsg('This sign-in is only for the Evermore team.',true);return}
+    busy($('gBtnGo'),true,'Sending…');
+    const{error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:location.origin+location.pathname}});
+    busy($('gBtnGo'),false);
+    gateMsg(error?'Couldn’t send the link. Check the address and try again in a minute.':'Check your inbox for a sign-in link from Evermore HQ. Open it on this device.',!!error)};
+  sb.auth.onAuthStateChange((ev,session)=>{if(session)start(session);else if(ev==='SIGNED_OUT')lock()});
+  const{data:{session}}=await sb.auth.getSession();
+  if(session)start(session);
+  if(location.hash.includes('error_description')){gateMsg('That sign-in link expired or was already used. Send a new one.',true);history.replaceState(null,'',location.pathname)}
+})();
+}
+</script>
+</body>
+</html>
